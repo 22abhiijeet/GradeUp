@@ -9,7 +9,6 @@ const resourceSchema = new mongoose.Schema(
     description: { type: String, trim: true, maxlength: 1000, default: '' },
     department: { type: String, required: true, trim: true }, // e.g. "University Institute of Engineering (UIE)"
     course: { type: String, required: true, trim: true },         // e.g. "Computer Science Engineering (CSE)"
-    subject: { type: String, required: true, trim: true },        // User-typed subject name e.g. "Java Programming"
     type: { type: String, enum: ['notes', 'pyq'], required: true },
     fileFormat: { type: String, enum: ['pdf', 'jpg', 'png', 'webp'], required: true },
     cloudinaryPublicId: { type: String, required: true },
@@ -31,7 +30,6 @@ const resourceSchema = new mongoose.Schema(
 );
 
 resourceSchema.index({ status: 1, type: 1, department: 1, course: 1, publishedAt: -1 });
-resourceSchema.index({ status: 1, subject: 1 });
 resourceSchema.index({ status: 1, submittedAt: -1 });
 resourceSchema.index({ contributor: 1, submittedAt: -1 });
 resourceSchema.index({ title: 1 });

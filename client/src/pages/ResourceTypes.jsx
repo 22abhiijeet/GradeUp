@@ -5,7 +5,7 @@ import { Breadcrumbs, PageHeader, rise, stagger } from '../components/common/ui'
 import { useTitle } from '../hooks';
 
 const OPTIONS = [
-  { to: '/notes', icon: BookOpen, title: 'Notes', text: 'Explore subject-wise study notes for your academic preparation.', cta: 'Explore Notes', tone: 'from-sky-500/20 to-indigo-500/10 text-sky-300' },
+  { to: '/notes', icon: BookOpen, title: 'Notes', text: 'Explore study notes by department and course for your preparation.', cta: 'Explore Notes', tone: 'from-sky-500/20 to-indigo-500/10 text-sky-300' },
   { to: '/pyq', icon: ClipboardList, title: 'Previous Year Questions', text: 'Practice previous year question papers and prepare for examinations.', cta: 'Explore PYQs', tone: 'from-amber-500/20 to-violet-500/10 text-amber-300' },
 ];
 
@@ -14,7 +14,7 @@ export default function ResourceTypes() {
   return (
     <div className="container-page py-12">
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Explore' }]} />
-      <PageHeader title="What are you looking for?" subtitle="Choose a resource type to start browsing by department and subject." />
+      <PageHeader title="What are you looking for?" subtitle="Choose a resource type to start browsing by department and course." />
       <motion.div variants={stagger} initial="hidden" animate="show" className="grid gap-6 md:grid-cols-2">
         {OPTIONS.map((o) => (
           <motion.div key={o.to} variants={rise} whileHover={{ y: -6 }}>

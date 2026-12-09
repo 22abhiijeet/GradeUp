@@ -71,7 +71,6 @@ const schema = z.object({
   examType: z.string().optional(),
   department: z.string().min(1, 'Choose a department'),
   course: z.string().min(1, 'Choose a course/branch'),
-  subject: z.string().min(1, 'Enter a subject name'),
   semester: z.string().optional(),
   academicYear: z.string().trim().regex(/^(\d{4}(-\d{2,4})?)?$/, 'Use a format like 2025 or 2024-25').optional(),
   description: z.string().max(1000).optional(),
@@ -192,14 +191,6 @@ export default function UploadMaterial() {
               <option key={c} value={c}>{c}</option>
             ))}
           </Select>
-
-          <Input
-            id="subject"
-            label="Subject Name *"
-            placeholder="e.g. Data Structures"
-            error={errors.subject?.message}
-            {...register('subject')}
-          />
 
           <Select id="semester" label="Semester" {...register('semester')}>
             <option value="">Not specified</option>

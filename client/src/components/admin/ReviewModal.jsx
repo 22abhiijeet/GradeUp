@@ -70,7 +70,7 @@ export default function ReviewModal({ id, onClose, onChanged }) {
 
   const load = async () => {
     const [a, h] = await Promise.all([get(`/admin/resources/${id}`), get(`/admin/resources/${id}/history`)]);
-    setR(a.data); 
+    setR(a.data);
     setHistory(h.data);
     const x = a.data;
 
@@ -84,39 +84,38 @@ export default function ReviewModal({ id, onClose, onChanged }) {
       matchedDept = foundKey || x.department;
     }
 
-    setForm({ 
-      title: x.title || '', 
-      type: x.type || 'notes', 
-      department: matchedDept, 
-      course: x.course || '', 
-      subject: x.subject || '', 
-      semester: x.semester ? String(x.semester) : '', 
-      academicYear: x.academicYear || '', 
-      description: x.description || '', 
-      tags: (x.tags || []).join(', ') 
+    setForm({
+      title: x.title || '',
+      type: x.type || 'notes',
+      department: matchedDept,
+      course: x.course || '',
+      semester: x.semester ? String(x.semester) : '',
+      academicYear: x.academicYear || '',
+      description: x.description || '',
+      tags: (x.tags || []).join(', ')
     });
   };
 
-  useEffect(() => { 
-    load().catch((e) => { toast.error(errMsg(e)); onClose(); }); 
+  useEffect(() => {
+    load().catch((e) => { toast.error(errMsg(e)); onClose(); });
   }, [id]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value, ...(k === 'department' ? { course: '' } : {}) }));
-  
+
   const run = async (key, fn, doneMsg, close) => {
     setBusy(key);
-    try { 
-      const res = await fn(); 
-      toast.success(res?.message || doneMsg); 
-      await onChanged(); 
-      if (close) onClose(); 
-      else await load(); 
-      setConfirm(null); 
-      setReason(''); 
-    } catch (e) { 
-      toast.error(errMsg(e)); 
-    } finally { 
-      setBusy(''); 
+    try {
+      const res = await fn();
+      toast.success(res?.message || doneMsg);
+      await onChanged();
+      if (close) onClose();
+      else await load();
+      setConfirm(null);
+      setReason('');
+    } catch (e) {
+      toast.error(errMsg(e));
+    } finally {
+      setBusy('');
     }
   };
 
@@ -135,9 +134,9 @@ export default function ReviewModal({ id, onClose, onChanged }) {
               <div className="flex flex-wrap items-center gap-2"><StatusBadge status={r.status} /><TypeBadge type={r.type} /></div>
               <p className="text-xs text-slate-400">By {r.contributor?.name} ({r.contributor?.email}) · {fmtDate(r.submittedAt)} · {r.fileFormat.toUpperCase()} · {fmtSize(r.fileSize)}</p>
               {r.rejectionReason && <p className="rounded-lg bg-red-500/10 p-2 text-xs text-red-300">Rejected: {r.rejectionReason}</p>}
-              
+
               <Input id="rt" label="Title (shown publicly)" value={form.title} onChange={set('title')} maxLength={150} />
-              
+
               <div className="grid grid-cols-2 gap-3">
                 <Select id="rty" label="Category" value={form.type} onChange={set('type')}><option value="notes">Notes</option><option value="pyq">PYQ</option></Select>
                 <Select id="rsem" label="Semester" value={form.semester} onChange={set('semester')}><option value="">—</option>{Array.from({ length: 8 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</Select>
@@ -153,12 +152,10 @@ export default function ReviewModal({ id, onClose, onChanged }) {
                 {availableCourses.map((c) => <option key={c} value={c}>{c}</option>)}
               </Select>
 
-              <Input id="rs" label="Subject Name" value={form.subject} onChange={set('subject')} placeholder="e.g. Data Structures" />
-
               <Input id="ry" label="Academic year" value={form.academicYear} onChange={set('academicYear')} placeholder="2024-25" />
               <Input id="rtag" label="Tags" value={form.tags} onChange={set('tags')} />
               <Textarea id="rdesc" label="Description" value={form.description} onChange={set('description')} maxLength={1000} />
-              
+
               <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
                 <Button variant="secondary" size="sm" loading={busy === 'save'} onClick={save}><Save className="h-4 w-4" />Save changes</Button>
                 {r.status === 'pending' && <><Button variant="success" size="sm" loading={busy === 'approve'} onClick={approve}><CheckCircle2 className="h-4 w-4" />Approve & publish</Button><Button variant="danger" size="sm" onClick={() => setConfirm('reject')}><XCircle className="h-4 w-4" />Reject</Button></>}

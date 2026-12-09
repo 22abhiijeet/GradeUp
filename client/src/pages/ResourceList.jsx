@@ -166,7 +166,7 @@ export default function ResourceList({ type: propType }) {
       : 'Question Papers';
 
   const description = selectedSubject
-    ? 'Published materials for the selected subject.'
+    ? 'Published materials for the selected course.'
     : selectedCourse
       ? `${selectedCourse} Materials`
       : selectedDepartment

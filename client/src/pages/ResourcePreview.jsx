@@ -15,9 +15,29 @@ export default function ResourcePreview() {
 
   if (loading) return <div className="container-page py-12"><Skeleton className="mb-4 h-10 w-2/3" /><Skeleton className="h-[60vh]" /></div>;
   if (error || !r) return <div className="container-page py-12"><ErrorState message={error === 'Resource not found.' ? 'This resource is not available.' : error} onRetry={reload} /><Button variant="secondary" className="mt-4" onClick={() => nav(-1)}><ArrowLeft className="h-4 w-4" />Go back</Button></div>;
+
+  const deptName = typeof r.department === 'string' ? r.department : r.department?.name;
+  const deptSlug = typeof r.department === 'object' ? r.department?.slug : null;
+
+  const crumbs = [
+    { label: 'Home', to: '/' },
+    { label: TYPE_LABEL[r.type] || r.type, to: `/${r.type}` },
+    ...(deptName ? [{ label: deptName, ...(deptSlug ? { to: `/${r.type}/${deptSlug}` } : {}) }] : []),
+    ...(r.course ? [{ label: r.course }] : []),
+    { label: r.title },
+  ];
+
+  const metaLine = [
+    r.course,
+    deptName,
+    r.type === 'pyq' && r.examType ? r.examType : null,
+    r.semester ? `Semester ${r.semester}` : null,
+    r.academicYear || null,
+  ].filter(Boolean).join(' · ');
+
   return (
     <div className="container-page py-10">
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: TYPE_LABEL[r.type], to: `/${r.type}` }, { label: r.department.name, to: `/${r.type}/${r.department.slug}` }, { label: r.subject.name, to: `/${r.type}/${r.department.slug}/${r.subject.slug}` }, { label: r.title }]} />
+      <Breadcrumbs items={crumbs} />
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -29,7 +49,7 @@ export default function ResourcePreview() {
             )}
           </div>
           <h1 className="mt-2 break-words text-2xl font-extrabold text-white sm:text-3xl">{r.title}</h1>
-          <p className="mt-1 text-sm text-slate-400">{r.subject.name} · {r.department.name}{r.type === 'pyq' && r.examType ? ` · ${r.examType}` : ''}{r.semester ? ` · Semester ${r.semester}` : ''}{r.academicYear ? ` · ${r.academicYear}` : ''}</p>
+          {metaLine && <p className="mt-1 text-sm text-slate-400">{metaLine}</p>}
           <p className="mt-1 text-xs text-slate-500">{r.fileFormat.toUpperCase()} · {fmtSize(r.fileSize)} · Published {fmtDate(r.publishedAt)} · by {r.uploaderName}</p>
           {r.description && <p className="mt-3 max-w-3xl text-slate-300">{r.description}</p>}
         </div>

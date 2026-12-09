@@ -7,6 +7,8 @@ import { fmtDate, fmtSize } from '../../utils';
 
 export default function ResourceCard({ r, scope = 'public' }) {
   const Icon = r.fileFormat === 'pdf' ? FileText : ImageIcon;
+  const deptName = typeof r.department === 'string' ? r.department : r.department?.name;
+
   return (
     <motion.article variants={rise} className="card card-hover flex flex-col p-5">
       <div className="mb-3 flex items-start justify-between gap-3">
@@ -21,7 +23,11 @@ export default function ResourceCard({ r, scope = 'public' }) {
         <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-2 py-0.5 text-xs font-semibold uppercase text-slate-300"><Icon className="h-3 w-3" aria-hidden />{r.fileFormat}</span>
       </div>
       <h3 className="break-words text-lg font-bold leading-snug text-white">{r.title}</h3>
-      <p className="mt-1 text-sm text-slate-400">{r.subject?.name} · {r.department?.name}</p>
+      {(deptName || r.course) && (
+        <p className="mt-1 text-sm text-slate-400">
+          {[r.course, deptName].filter(Boolean).join(' · ')}
+        </p>
+      )}
       {r.description && <p className="mt-2 line-clamp-2 text-sm text-slate-500">{r.description}</p>}
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
         <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" aria-hidden />{fmtDate(r.publishedAt)}</span>
