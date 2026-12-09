@@ -5,7 +5,7 @@ import { cn, fmtSize } from '../../utils';
 
 export const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp';
 const OK = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
-const MAX_MB = 10; // client-side hint only; the server enforces MAX_FILE_SIZE_MB
+const MAX_MB = 25; // client-side hint only; the server enforces MAX_FILE_SIZE_MB
 
 export function checkFile(f) {
   if (!OK.includes(f.type)) return 'Unsupported file type. Use PDF, JPG, PNG or WEBP. Videos are not supported.';
