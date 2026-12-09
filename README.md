@@ -1,4 +1,4 @@
-# E-Learning GradeUp
+# GradeUp
 *Learn Smarter. Prepare Better. Grade Up.*
 
 React (Vite, Tailwind, Framer Motion) + Express + MongoDB Atlas + Cloudinary. Students browse, preview and download Notes and PYQs without an account; contributors upload; admins moderate.
