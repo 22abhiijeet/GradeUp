@@ -24,6 +24,38 @@ function getGradeFromPercent(pct, scale = GRADES) {
   return { grade: 'F', points: 0 };
 }
 
+function getPerformanceLabel(score) {
+  const val = Number(score) || 0;
+  if (val >= 9.0) {
+    return {
+      label: 'Excellent',
+      badgeClass: 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300',
+    };
+  }
+  if (val >= 8.0) {
+    return {
+      label: 'Very Good',
+      badgeClass: 'border-teal-400/30 bg-teal-500/15 text-teal-300',
+    };
+  }
+  if (val >= 7.0) {
+    return {
+      label: 'Good',
+      badgeClass: 'border-indigo-400/30 bg-indigo-500/15 text-indigo-300',
+    };
+  }
+  if (val >= 5.5) {
+    return {
+      label: 'Average',
+      badgeClass: 'border-amber-400/30 bg-amber-500/15 text-amber-300',
+    };
+  }
+  return {
+    label: 'Below Average',
+    badgeClass: 'border-rose-400/30 bg-rose-500/15 text-rose-300',
+  };
+}
+
 const THEORY_ITEMS = [
   { id: 'th_mst1', name: 'Mid-Semester Test-1', type: 'Internal', max: 20, weight: 10 },
   { id: 'th_mst2', name: 'Mid-Semester Test-2', type: 'Internal', max: 20, weight: 10 },
@@ -130,22 +162,15 @@ function computeSgpaSnapshot(list) {
   return { totalCredits, totalGradePoints, sgpa };
 }
 
-function computeCgpaSnapshot({ currCgpa, completedSems, thisSemSgpa, targetCgpa }) {
+function computeCgpaSnapshot({ currCgpa, completedSems, thisSemSgpa }) {
   const cCgpa = parseFloat(currCgpa) || 0;
   const semsDone = Math.max(0, parseInt(completedSems, 10) || 0);
   const semSgpa = parseFloat(thisSemSgpa) || 0;
   const updatedCgpa = (cCgpa * semsDone + semSgpa) / (semsDone + 1);
 
-  const tCgpa = parseFloat(targetCgpa) || 0;
-  const totalSemsAfterCurrent = semsDone + 1;
-  const reqNextSgpa = tCgpa * (totalSemsAfterCurrent + 1) - updatedCgpa * totalSemsAfterCurrent;
-
   return {
     semsDone,
-    tCgpa,
     updatedCgpa,
-    reqNextSgpa,
-    nextSemNum: totalSemsAfterCurrent + 1,
   };
 }
 
@@ -179,7 +204,6 @@ export default function MarksChecker() {
   const [currCgpa, setCurrCgpa] = useState('');
   const [completedSems, setCompletedSems] = useState('');
   const [thisSemSgpa, setThisSemSgpa] = useState('');
-  const [targetCgpa, setTargetCgpa] = useState('');
   const [cgpaResult, setCgpaResult] = useState(null);
 
   useEffect(() => {
@@ -241,7 +265,6 @@ export default function MarksChecker() {
       currCgpa,
       completedSems,
       thisSemSgpa,
-      targetCgpa,
     });
     if (apiData?.marksSummary) {
       const ms = apiData.marksSummary;
@@ -265,7 +288,6 @@ export default function MarksChecker() {
       currCgpa,
       completedSems,
       thisSemSgpa,
-      targetCgpa,
     });
     if (apiData?.sgpaSummary) {
       setSgpaResult({
@@ -282,21 +304,17 @@ export default function MarksChecker() {
       currCgpa,
       completedSems,
       thisSemSgpa,
-      targetCgpa,
     });
     setCgpaResult(snap);
     const apiData = await syncWithBackend(subjectMode, currentMarks, subjects, {
       currCgpa,
       completedSems,
       thisSemSgpa,
-      targetCgpa,
     });
     if (apiData?.cgpaSummary) {
       setCgpaResult((prev) => ({
         ...prev,
         updatedCgpa: Number(apiData.cgpaSummary.updatedCgpa),
-        reqNextSgpa: Number(apiData.cgpaSummary.reqNextSgpa),
-        nextSemNum: Number(apiData.cgpaSummary.nextSemNumber),
       }));
     }
   };
@@ -367,6 +385,9 @@ export default function MarksChecker() {
     setSubjects(INITIAL_SUBJECTS);
     setSgpaResult(null);
   };
+
+  const sgpaPerf = sgpaResult ? getPerformanceLabel(sgpaResult.sgpa) : null;
+  const cgpaPerf = cgpaResult ? getPerformanceLabel(cgpaResult.updatedCgpa) : null;
 
   const renderAssessmentTile = (row) => (
     <div
@@ -685,8 +706,13 @@ export default function MarksChecker() {
               <div className="grid grid-cols-1 gap-3 rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-4 sm:grid-cols-3">
                 <div>
                   <div className="text-[11px] uppercase tracking-wider text-indigo-300">SGPA</div>
-                  <div className="mt-0.5 text-2xl font-black text-white">
-                    {Number(sgpaResult.sgpa).toFixed(2)}
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                    <span className="text-2xl font-black text-white">
+                      {Number(sgpaResult.sgpa).toFixed(2)}
+                    </span>
+                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${sgpaPerf.badgeClass}`}>
+                      {sgpaPerf.label}
+                    </span>
                   </div>
                 </div>
                 <div>
@@ -710,11 +736,11 @@ export default function MarksChecker() {
             <div>
               <h2 className="text-lg font-bold text-white">CGPA Calculator</h2>
               <p className="text-xs text-slate-400">
-                Enter Current CGPA, Completed Semesters, This Semester SGPA, and Target CGPA.
+                Enter Current CGPA, Completed Semesters, and This Semester SGPA.
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-400">Current CGPA</label>
                 <input
@@ -755,20 +781,6 @@ export default function MarksChecker() {
                   className="w-full rounded-xl border border-white/10 bg-slate-900/80 px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
                 />
               </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-400">Target Overall CGPA</label>
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0"
-                  max="10"
-                  value={targetCgpa}
-                  onChange={(e) => setTargetCgpa(e.target.value)}
-                  placeholder="7.00"
-                  className="w-full rounded-xl border border-white/10 bg-slate-900/80 px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
             </div>
 
             <Button type="submit" className="w-full">
@@ -776,7 +788,7 @@ export default function MarksChecker() {
             </Button>
 
             {cgpaResult && (
-              <div className="grid grid-cols-1 gap-3 rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-4 sm:grid-cols-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-4">
                 <div>
                   <div className="text-[11px] uppercase tracking-wider text-indigo-300">
                     New CGPA (Sem {cgpaResult.semsDone + 1})
@@ -785,14 +797,9 @@ export default function MarksChecker() {
                     {Number(cgpaResult.updatedCgpa).toFixed(2)}
                   </div>
                 </div>
-                <div>
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400">
-                    Required SGPA (Sem {cgpaResult.nextSemNum})
-                  </div>
-                  <div className="mt-0.5 text-2xl font-bold text-emerald-300">
-                    {Number(cgpaResult.reqNextSgpa).toFixed(2)}
-                  </div>
-                </div>
+                <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${cgpaPerf.badgeClass}`}>
+                  {cgpaPerf.label}
+                </span>
               </div>
             )}
           </form>

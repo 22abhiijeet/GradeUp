@@ -68,6 +68,15 @@ function getGradeFromPercent(pct) {
   return { grade: 'F', points: 0 };
 }
 
+function getPerformanceTier(score) {
+  const val = Number(score) || 0;
+  if (val >= 9.0) return 'Excellent';
+  if (val >= 8.0) return 'Very Good';
+  if (val >= 7.0) return 'Good';
+  if (val >= 5.5) return 'Average';
+  return 'Below Average';
+}
+
 // GET /api/calculator/config
 router.get('/config', (_req, res) => {
   res.json({
@@ -126,11 +135,9 @@ router.post('/calculate', (req, res) => {
   const currCgpa = Math.max(0, Number(cgpaInput.currCgpa) || 0);
   const completedSems = Math.max(0, parseInt(cgpaInput.completedSems, 10) || 0);
   const thisSemSgpa = Math.max(0, Number(cgpaInput.thisSemSgpa) || 0);
-  const targetCgpa = Math.max(0, Number(cgpaInput.targetCgpa) || 0);
 
   const updatedCgpa = (currCgpa * completedSems + thisSemSgpa) / (completedSems + 1);
-  const totalSemsAfterCurrent = completedSems + 1;
-  const reqNextSgpa = targetCgpa * (totalSemsAfterCurrent + 1) - updatedCgpa * totalSemsAfterCurrent;
+  const nextSemNumber = completedSems + 2;
 
   res.json({
     success: true,
@@ -150,12 +157,13 @@ router.post('/calculate', (req, res) => {
         totalCredits,
         totalGradePoints: Number(totalGradePoints.toFixed(2)),
         approxPercentage: Number((sgpa * 9.5).toFixed(2)),
+        performance: getPerformanceTier(sgpa),
       },
       cgpaSummary: {
         updatedCgpa: Number(updatedCgpa.toFixed(2)),
         approxPercentage: Number((updatedCgpa * 9.5).toFixed(2)),
-        reqNextSgpa: Number(reqNextSgpa.toFixed(2)),
-        nextSemNumber: totalSemsAfterCurrent + 1,
+        nextSemNumber,
+        performance: getPerformanceTier(updatedCgpa),
       },
     },
   });
