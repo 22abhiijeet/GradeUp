@@ -16,6 +16,7 @@ import { Login, Register } from './pages/AuthPages';
 import Privacy from './pages/Privacy';
 import NotFound from './pages/NotFound';
 
+const MarksChecker = lazy(() => import('./pages/MarksChecker'));
 const ResourcePreview = lazy(() => import('./pages/ResourcePreview'));
 const UploadMaterial = lazy(() => import('./pages/UploadMaterial'));
 const ContributorDashboard = lazy(() => import('./pages/ContributorDashboard'));
@@ -46,6 +47,7 @@ export default function App() {
               <Route key={`${t}-d`} path={`/${t}/:dept`} element={<Subjects />} />,
               <Route key={`${t}-s`} path={`/${t}/:dept/:subject`} element={<ResourceList />} />,
             ])}
+            <Route path="/marks-checker" element={<MarksChecker />} />
             <Route path="/resource/:id" element={<ResourcePreview />} />
             <Route path="/search" element={<SearchResults />} />
             <Route path="/login" element={<Login />} />

@@ -5,6 +5,8 @@ import { get, isCancel } from '../../services/api';
 import { useDebounce } from '../../hooks';
 import { TypeBadge } from '../common/ui';
 
+const pickName = (val) => (typeof val === 'string' ? val : val?.name) || '';
+
 /** Search with debounced suggestions, Enter-to-search, clear button and arrow-key navigation. */
 export default function SearchBar({ initial = '', type, onSubmit, autoFocus, size = 'lg' }) {
   const nav = useNavigate();
@@ -89,14 +91,29 @@ export default function SearchBar({ initial = '', type, onSubmit, autoFocus, siz
       {open && debounced.length >= 2 && (items.length > 0 || !loading) && (
         <ul id="search-suggestions" role="listbox" className="card absolute z-30 mt-2 w-full overflow-hidden bg-ink-800 p-1 text-left shadow-2xl">
           {items.length === 0 && <li className="px-4 py-3 text-sm text-slate-400">No matches for “{debounced}”.</li>}
-          {items.map((r, i) => (
-            <li key={r.id} role="option" aria-selected={i === active}>
-              <button type="button" onMouseDown={() => nav(`/resource/${r.id}`)} className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left ${i === active ? 'bg-white/10' : 'hover:bg-white/5'}`}>
-                <span className="min-w-0"><span className="block truncate text-sm font-medium text-white">{r.title}</span><span className="block truncate text-xs text-slate-400">{r.subject?.name} · {r.department?.name}</span></span>
-                <TypeBadge type={r.type} />
-              </button>
-            </li>
-          ))}
+          {items.map((r, i) => {
+            const dept = pickName(r.department);
+            const branch = pickName(r.branch) || r.course || '';
+            const subject = pickName(r.subject);
+            const sem = r.semester ? `Sem ${r.semester}` : '';
+            const meta = [dept, branch, subject, sem].filter(Boolean).join(' · ');
+
+            return (
+              <li key={r.id} role="option" aria-selected={i === active}>
+                <button
+                  type="button"
+                  onMouseDown={() => nav(`/resource/${r.id}`)}
+                  className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left ${i === active ? 'bg-white/10' : 'hover:bg-white/5'}`}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-white">{r.title}</span>
+                    {meta && <span className="block truncate text-xs text-slate-400">{meta}</span>}
+                  </span>
+                  <TypeBadge type={r.type} />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

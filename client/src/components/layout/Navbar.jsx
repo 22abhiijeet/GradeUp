@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { GraduationCap, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, Upload, X } from 'lucide-react';
+import { Calculator, GraduationCap, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, Upload, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../common/ui';
 import { cn } from '../../utils';
@@ -18,8 +18,11 @@ export default function Navbar() {
   useEffect(() => setOpen(false), [loc.pathname]);
 
   const items = [
-    { to: '/', label: 'Home', end: true }, { to: '/notes', label: 'Notes' }, { to: '/pyq', label: 'PYQ' },
-    { to: '/search', label: 'Search', icon: Search }, { to: '/upload', label: 'Upload Material', icon: Upload },
+    { to: '/', label: 'Home', end: true },
+    { to: '/notes', label: 'Notes' },
+    { to: '/pyq', label: 'PYQ' },
+    { to: '/marks-checker', label: 'Marks Checker', icon: Calculator },
+    { to: '/upload', label: 'Upload Material', icon: Upload },
   ];
   const doLogout = async () => { await logout(); nav('/'); };
 
@@ -30,11 +33,32 @@ export default function Navbar() {
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500"><GraduationCap className="h-5 w-5" /></span>
           <span className="hidden sm:inline"><span className="gradient-text">GradeUp</span></span>
         </Link>
+
+        {/* Desktop Nav */}
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          {items.map((i) => <NavLink key={i.to} to={i.to} end={i.end} className={link}>{i.label}</NavLink>)}
+          {items.map((i) => (
+            <NavLink key={i.to} to={i.to} end={i.end} className={link}>
+              {i.label}
+            </NavLink>
+          ))}
           {user && <NavLink to="/dashboard" className={link}>My Uploads</NavLink>}
           {isAdmin && <NavLink to="/admin" className={link}>Admin</NavLink>}
+          <NavLink
+            to="/search"
+            aria-label="Search"
+            title="Search"
+            className={({ isActive }) =>
+              cn(
+                'ml-1 grid h-9 w-9 place-items-center rounded-lg transition',
+                isActive ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5 hover:text-white'
+              )
+            }
+          >
+            <Search className="h-4 w-4" />
+          </NavLink>
         </nav>
+
+        {/* Desktop Auth */}
         <div className="hidden items-center gap-2 lg:flex">
           {user ? (
             <>
@@ -45,19 +69,38 @@ export default function Navbar() {
             <><Button as={Link} to="/login" variant="ghost" size="sm">Login</Button><Button as={Link} to="/register" size="sm">Sign up</Button></>
           )}
         </div>
-        <button className="rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Toggle menu">
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+
+        {/* Mobile Right Controls: Search Icon + Menu Toggle */}
+        <div className="flex items-center gap-1 lg:hidden">
+          <NavLink
+            to="/search"
+            aria-label="Search"
+            className={({ isActive }) =>
+              cn(
+                'rounded-lg p-2 transition',
+                isActive ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/10'
+              )
+            }
+          >
+            <Search className="h-5 w-5" />
+          </NavLink>
+          <button className="rounded-lg p-2 text-slate-300 hover:bg-white/10" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Toggle menu">
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile Dropdown */}
       <AnimatePresence>
         {open && (
           <motion.nav aria-label="Mobile" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden border-t border-white/10 bg-ink-950/95 backdrop-blur-xl lg:hidden">
             <div className="container-page flex flex-col gap-1 py-3">
               {items.map((i) => <NavLink key={i.to} to={i.to} end={i.end} className={link}>{i.label}</NavLink>)}
+              <NavLink to="/search" className={link}><Search className="mr-2 inline h-4 w-4" />Search</NavLink>
               {user && <NavLink to="/dashboard" className={link}><LayoutDashboard className="mr-2 inline h-4 w-4" />My Uploads</NavLink>}
               {isAdmin && <NavLink to="/admin" className={link}><ShieldCheck className="mr-2 inline h-4 w-4" />Admin Dashboard</NavLink>}
               <div className="mt-2 flex gap-2">
-                {user ? <Button variant="secondary" className="flex-1" onClick={doLogout}>Logout</Button> : <><Button as={Link} to="/login" variant="secondary" className="flex-1">Login</Button><Button as={Link} to="/register" className="flex-1">Sign up</Button></>}
+                {user ? <Button variant="secondary" className="flex-1" onClick={doLogout}>Logout</Button> : <><Button as={Link} to="/login" variant="secondary" className="flex-1">Login</Button><Button as={Link} to="/register" variant="secondary" className="flex-1">Sign up</Button></>}
               </div>
             </div>
           </motion.nav>

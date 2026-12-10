@@ -10,6 +10,7 @@ import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import contributorRoutes from './routes/contributor.js';
 import adminRoutes from './routes/admin.js';
+import calculatorRoutes from './routes/calculator.js';
 
 export function createApp() {
   const app = express();
@@ -29,6 +30,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/contributor', contributorRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/calculator', calculatorRoutes);
   app.use('/api', publicRoutes);
 
   app.use(notFound);
