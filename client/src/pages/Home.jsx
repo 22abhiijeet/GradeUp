@@ -105,7 +105,7 @@ export default function Home() {
             </motion.h1>
 
             <motion.p {...up(0.12)} className="mt-4 text-xl font-semibold text-slate-200 sm:text-2xl">
-              Learn Smarter. Prepare Better. <span className="gradient-text">GradeUp.</span>
+              Learn Smarter. Prepare Better.
             </motion.p>
             <motion.p {...up(0.18)} className="mt-2.5 max-w-xl text-slate-400">
               Your university study hub for organized notes, previous year question papers, and smarter exam preparation.
